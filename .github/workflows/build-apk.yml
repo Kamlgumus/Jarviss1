@@ -11,18 +11,18 @@
 "runs-on": "ubuntu-latest",
 "steps": [
 {
-"name": "Depo dosyalarini al",
+"name": "Checkout",
 "uses": "actions/checkout@v4"
 },
 {
-"name": "Node.js kur",
+"name": "Setup Node",
 "uses": "actions/setup-node@v4",
 "with": {
 "node-version": "22"
 }
 },
 {
-"name": "Java 21 kur",
+"name": "Setup Java",
 "uses": "actions/setup-java@v4",
 "with": {
 "distribution": "temurin",
@@ -30,28 +30,23 @@
 }
 },
 {
-"name": "Web dosyalarini hazirla",
-"run": "mkdir -p www && if [ -f index.html ]; then cp index.html www/index.html; elif [ -f jarvis_os.html ]; then cp jarvis_os.html www/index.html; else echo HATA && exit 1; fi"
+"name": "Prepare Web Files",
+"run": "mkdir -p www && (cp index.html www/index.html || cp jarvis_os.html www/index.html)"
 },
 {
-"name": "Capacitor Android projesini olustur",
-"run": "npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android && npx cap init 'JARVIS OS' 'com.jarvisos.neon' --web-dir www && npx cap add android"
+"name": "Init Capacitor Android",
+"run": "npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android && npx cap init JARVIS com.jarvisos.neon --web-dir www && npx cap add android"
 },
 {
-"name": "Mikrofon izinlerini ekle",
-"run": "node -e 'const fs=require(fs),p=android/app/src/main/AndroidManifest.xml,q=String.fromCharCode(34);fs.writeFileSync(p,fs.readFileSync(p,utf8).replace(</manifest>,<uses-permission android:name=+q+android.permission.RECORD_AUDIO+q+/><uses-permission android:name=+q+android.permission.MODIFY_AUDIO_SETTINGS+q+/></manifest>))'"
-},
-{
-"name": "Android APK derle",
+"name": "Build APK",
 "run": "cd android && chmod +x gradlew && ./gradlew assembleDebug"
 },
 {
-"name": "Hazir APK dosyasini yukle",
+"name": "Upload APK",
 "uses": "actions/upload-artifact@v4",
 "with": {
 "name": "JARVIS-OS-NEON-APK",
-"path": "android/app/build/outputs/apk/debug/app-debug.apk",
-"retention-days": 30
+"path": "android/app/build/outputs/apk/debug/app-debug.apk"
 }
 }
 ]
