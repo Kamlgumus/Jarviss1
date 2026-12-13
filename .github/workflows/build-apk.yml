@@ -18,7 +18,7 @@
 "name": "Node.js kur",
 "uses": "actions/setup-node@v4",
 "with": {
-"node-version": "20"
+"node-version": "22"
 }
 },
 {
@@ -31,15 +31,15 @@
 },
 {
 "name": "Web dosyalarini hazirla",
-"run": "mkdir -p www && if [ -f index.html ]; then cp index.html www/index.html; elif [ -f jarvis_os.html ]; then cp jarvis_os.html www/index.html; else echo 'HATA: index.html bulunamadi!' && exit 1; fi"
+"run": "mkdir -p www && if [ -f index.html ]; then cp index.html www/index.html; elif [ -f jarvis_os.html ]; then cp jarvis_os.html www/index.html; else echo HATA && exit 1; fi"
 },
 {
 "name": "Capacitor Android projesini olustur",
 "run": "npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android && npx cap init 'JARVIS OS' 'com.jarvisos.neon' --web-dir www && npx cap add android"
 },
 {
-"name": "Mikrofon ve internet izinlerini ekle",
-"run": "MANIFEST=android/app/src/main/AndroidManifest.xml && sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />|' "$MANIFEST""
+"name": "Mikrofon izinlerini ekle",
+"run": "node -e 'const fs=require(fs),p=android/app/src/main/AndroidManifest.xml,q=String.fromCharCode(34);fs.writeFileSync(p,fs.readFileSync(p,utf8).replace(</manifest>,<uses-permission android:name=+q+android.permission.RECORD_AUDIO+q+/><uses-permission android:name=+q+android.permission.MODIFY_AUDIO_SETTINGS+q+/></manifest>))'"
 },
 {
 "name": "Android APK derle",
