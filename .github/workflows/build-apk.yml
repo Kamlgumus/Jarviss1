@@ -1,64 +1,60 @@
-name: Build JARVIS Android APK
-
-on:
-push:
-branches:
-- main
-- master
-workflow_dispatch:
-
-jobs:
-build-apk:
-runs-on: ubuntu-latest
-
-steps:
-  - name: Depo dosyalarini al
-    uses: actions/checkout@v4
-
-  - name: Node.js kur
-    uses: actions/setup-node@v4
-    with:
-      node-version: "20"
-
-  - name: Java 21 kur
-    uses: actions/setup-java@v4
-    with:
-      distribution: "temurin"
-      java-version: "21"
-
-  - name: Web dosyalarini hazirla
-    run: |
-      mkdir -p www
-      if [ -f "index.html" ]; then
-        cp index.html www/index.html
-      elif [ -f "jarvis_os.html" ]; then
-        cp jarvis_os.html www/index.html
-      else
-        echo "HATA: index.html bulunamadi!"
-        exit 1
-      fi
-
-  - name: Capacitor Android projesini olustur
-    run: |
-      npm init -y
-      npm install @capacitor/core @capacitor/cli @capacitor/android
-      npx cap init "JARVIS OS" "com.jarvisos.neon" --web-dir www
-      npx cap add android
-
-  - name: Mikrofon ve internet izinlerini ekle
-    run: |
-      MANIFEST="android/app/src/main/AndroidManifest.xml"
-      sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />|' "$MANIFEST"
-
-  - name: Android APK derle
-    run: |
-      cd android
-      chmod +x gradlew
-      ./gradlew assembleDebug
-
-  - name: Hazir APK dosyasini yukle
-    uses: actions/upload-artifact@v4
-    with:
-      name: JARVIS-OS-NEON-APK
-      path: android/app/build/outputs/apk/debug/app-debug.apk
-      retention-days: 30
+{
+"name": "Build JARVIS Android APK",
+"on": {
+"push": {
+"branches": ["main", "master"]
+},
+"workflow_dispatch": {}
+},
+"jobs": {
+"build-apk": {
+"runs-on": "ubuntu-latest",
+"steps": [
+{
+"name": "Depo dosyalarini al",
+"uses": "actions/checkout@v4"
+},
+{
+"name": "Node.js kur",
+"uses": "actions/setup-node@v4",
+"with": {
+"node-version": "20"
+}
+},
+{
+"name": "Java 21 kur",
+"uses": "actions/setup-java@v4",
+"with": {
+"distribution": "temurin",
+"java-version": "21"
+}
+},
+{
+"name": "Web dosyalarini hazirla",
+"run": "mkdir -p www && if [ -f index.html ]; then cp index.html www/index.html; elif [ -f jarvis_os.html ]; then cp jarvis_os.html www/index.html; else echo 'HATA: index.html bulunamadi!' && exit 1; fi"
+},
+{
+"name": "Capacitor Android projesini olustur",
+"run": "npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android && npx cap init 'JARVIS OS' 'com.jarvisos.neon' --web-dir www && npx cap add android"
+},
+{
+"name": "Mikrofon ve internet izinlerini ekle",
+"run": "MANIFEST=android/app/src/main/AndroidManifest.xml && sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />|' "$MANIFEST""
+},
+{
+"name": "Android APK derle",
+"run": "cd android && chmod +x gradlew && ./gradlew assembleDebug"
+},
+{
+"name": "Hazir APK dosyasini yukle",
+"uses": "actions/upload-artifact@v4",
+"with": {
+"name": "JARVIS-OS-NEON-APK",
+"path": "android/app/build/outputs/apk/debug/app-debug.apk",
+"retention-days": 30
+}
+}
+]
+}
+}
+}
