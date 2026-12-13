@@ -35,7 +35,11 @@
 },
 {
 "name": "Init Capacitor Android",
-"run": "npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android && npx cap init JARVIS com.jarvisos.neon --web-dir www && npx cap add android"
+"run": "npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android sharp && npx cap init JARVIS com.jarvisos.neon --web-dir www && npx cap add android"
+},
+{
+"name": "Generate Neon JARVIS App Icon",
+"run": "node -e 'const sharp=require("sharp"),fs=require("fs");const svg=<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\"><rect width=\"512\" height=\"512\" fill=\"#02050d\"/><circle cx=\"256\" cy=\"256\" r=\"200\" fill=\"none\" stroke=\"#00f7ff\" stroke-width=\"18\" stroke-dasharray=\"56 26\"/><circle cx=\"256\" cy=\"256\" r=\"142\" fill=\"none\" stroke=\"#ff00cc\" stroke-width=\"14\"/><circle cx=\"256\" cy=\"256\" r=\"82\" fill=\"#00f7ff\"/><circle cx=\"256\" cy=\"256\" r=\"38\" fill=\"#ffffff\"/></svg>;const sizes=[["mdpi",48],["hdpi",72],["xhdpi",96],["xxhdpi",144],["xxxhdpi",192]];Promise.all(sizes.flatMap(([d,s])=>{const dir=android/app/src/main/res/mipmap-${d};fs.mkdirSync(dir,{recursive:true});return [sharp(Buffer.from(svg)).resize(s,s).png().toFile(${dir}/ic_launcher.png),sharp(Buffer.from(svg)).resize(s,s).png().toFile(${dir}/ic_launcher_round.png),sharp(Buffer.from(svg)).resize(s,s).png().toFile(${dir}/ic_launcher_foreground.png)];}))'"
 },
 {
 "name": "Build APK",
