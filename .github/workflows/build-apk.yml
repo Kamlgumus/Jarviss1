@@ -24,7 +24,7 @@
 {
 "name": "Prepare Package Config",
 "shell": "bash",
-"run": "test -f index.html || cp jarvis_os.html index.html; npm init -y && npm pkg set name=jarvis-os version=7.0.0 main=main.js build.appId=com.jarvisos.neon build.productName=JARVIS-OS build.win.target=portable && npm pkg set build.win.signAndEditExecutable=false --json"
+"run": "node -e 'const fs=require(process.argv[1]);if(!fs.existsSync(process.argv[2])){const f=fs.readdirSync(process.argv[3]).find(x=>x.toLowerCase().endsWith(process.argv[4]));if(f)fs.copyFileSync(f,process.argv[2]);else if(fs.existsSync(process.argv[5]))fs.copyFileSync(process.argv[5],process.argv[2]);else{console.error(process.argv[6]);process.exit(1);}}' fs index.html . .html www/index.html HATA_DEPODA_HTML_DOSYASI_YOK && npm init -y && npm pkg set name=jarvis-os version=7.0.0 main=main.js build.appId=com.jarvisos.neon build.productName=JARVIS-OS build.win.target=portable && npm pkg set build.win.signAndEditExecutable=false --json"
 },
 {
 "name": "Write Preload Bridge",
