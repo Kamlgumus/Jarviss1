@@ -1,5 +1,5 @@
 {
-"name": "Build JARVIS Android APK",
+"name": "Build JARVIS Windows EXE",
 "on": {
 "push": {
 "branches": ["main", "master"]
@@ -7,8 +7,8 @@
 "workflow_dispatch": {}
 },
 "jobs": {
-"build-apk": {
-"runs-on": "ubuntu-latest",
+"build-exe": {
+"runs-on": "windows-latest",
 "steps": [
 {
 "name": "Checkout",
@@ -22,35 +22,31 @@
 }
 },
 {
-"name": "Setup Java",
-"uses": "actions/setup-java@v4",
-"with": {
-"distribution": "temurin",
-"java-version": "21"
-}
+"name": "Prepare Package Config",
+"shell": "bash",
+"run": "test -f index.html || cp jarvis_os.html index.html; npm init -y && npm pkg set name=jarvis-os version=7.0.0 main=main.js build.appId=com.jarvisos.neon build.productName=JARVIS-OS build.win.target=portable && npm pkg set build.win.signAndEditExecutable=false --json"
 },
 {
-"name": "Prepare Web Files",
-"run": "mkdir -p www && (cp index.html www/index.html || cp jarvis_os.html www/index.html)"
+"name": "Write Preload Bridge",
+"shell": "bash",
+"run": "node -e 'require(process.argv[1]).writeFileSync(process.argv[2],process.argv[3].split(process.argv[4]).join(String.fromCharCode(39)))' fs preload.js 'const {contextBridge,ipcRenderer}=require(@electron@);contextBridge.exposeInMainWorld(@jarvisPC@,{isPC:true,run:(cmd,arg)=>ipcRenderer.invoke(@jarvis-pc-cmd@,{cmd,arg})});' @"
 },
 {
-"name": "Init Capacitor Android",
-"run": "npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android sharp && npx cap init JARVIS com.jarvisos.neon --web-dir www && npx cap add android"
+"name": "Write Main PC Control Engine",
+"shell": "bash",
+"run": "node -e 'require(process.argv[1]).writeFileSync(process.argv[2],process.argv[3].split(process.argv[4]).join(String.fromCharCode(39)))' fs main.js 'const {app,BrowserWindow,session,ipcMain,shell}=require(@electron@);const {exec}=require(@child_process@);const path=require(@path@);ipcMain.handle(@jarvis-pc-cmd@,async(e,{cmd,arg})=>{const c=(cmd||@@).toLowerCase();if(c===@steam@){shell.openExternal(@steam://open/main@);return @Steam aciliyor@;}if(c===@youtube@){shell.openExternal(@https://www.youtube.com@);return @YouTube aciliyor@;}if(c===@google@){shell.openExternal(@https://www.google.com/search?q=@+encodeURIComponent(arg||@@));return @Google araniyor@;}if(c===@chrome@){exec(@start chrome@);return @Chrome aciliyor@;}if(c===@spotify@){exec(@start spotify:@);return @Spotify aciliyor@;}if(c===@discord@){exec(@start discord:@);return @Discord aciliyor@;}if(c===@calc@){exec(@calc@);return @Hesap makinesi aciliyor@;}if(c===@notepad@){exec(@notepad@);return @Not defteri aciliyor@;}if(c===@explorer@){exec(@explorer@);return @Dosya gezgini aciliyor@;}if(c===@lock@){exec(@rundll32.exe user32.dll,LockWorkStation@);return @Bilgisayar kilitlendi@;}if(c===@shutdown@){exec(@shutdown /s /t 30@);return @Bilgisayar 30 saniye icinde kapanacak@;}if(c===@cancel_shutdown@){exec(@shutdown /a@);return @Kapatma iptal edildi@;}if(c===@vol_up@){exec(@powershell -c (New-Object -ComObject WScript.Shell).SendKeys([char]175)@);return @Ses arttirildi@;}if(c===@vol_down@){exec(@powershell -c (New-Object -ComObject WScript.Shell).SendKeys([char]174)@);return @Ses kisildi@;}if(c===@vol_mute@){exec(@powershell -c (New-Object -ComObject WScript.Shell).SendKeys([char]173)@);return @Ses susturuldu@;}return @Komut anlasilmadi@;});app.whenReady().then(()=>{session.defaultSession.setPermissionRequestHandler((w,p,cb)=>cb(true));const w=new BrowserWindow({width:1280,height:800,autoHideMenuBar:true,backgroundColor:@#02050d@,webPreferences:{preload:path.join(__dirname,@preload.js@),contextIsolation:true,nodeIntegration:false}});w.loadFile(@index.html@);});app.on(@window-all-closed@,()=>app.quit());' @"
 },
 {
-"name": "Generate Neon JARVIS App Icon",
-"run": "node -e 'const sharp=require("sharp"),fs=require("fs");const svg=<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\"><rect width=\"512\" height=\"512\" fill=\"#02050d\"/><circle cx=\"256\" cy=\"256\" r=\"200\" fill=\"none\" stroke=\"#00f7ff\" stroke-width=\"18\" stroke-dasharray=\"56 26\"/><circle cx=\"256\" cy=\"256\" r=\"142\" fill=\"none\" stroke=\"#ff00cc\" stroke-width=\"14\"/><circle cx=\"256\" cy=\"256\" r=\"82\" fill=\"#00f7ff\"/><circle cx=\"256\" cy=\"256\" r=\"38\" fill=\"#ffffff\"/></svg>;const sizes=[["mdpi",48],["hdpi",72],["xhdpi",96],["xxhdpi",144],["xxxhdpi",192]];Promise.all(sizes.flatMap(([d,s])=>{const dir=android/app/src/main/res/mipmap-${d};fs.mkdirSync(dir,{recursive:true});return [sharp(Buffer.from(svg)).resize(s,s).png().toFile(${dir}/ic_launcher.png),sharp(Buffer.from(svg)).resize(s,s).png().toFile(${dir}/ic_launcher_round.png),sharp(Buffer.from(svg)).resize(s,s).png().toFile(${dir}/ic_launcher_foreground.png)];}))'"
+"name": "Install and Build Windows EXE",
+"shell": "bash",
+"run": "npm install --save-dev electron electron-builder && npx electron-builder --win portable"
 },
 {
-"name": "Build APK",
-"run": "cd android && chmod +x gradlew && ./gradlew assembleDebug"
-},
-{
-"name": "Upload APK",
+"name": "Upload EXE ZIP",
 "uses": "actions/upload-artifact@v4",
 "with": {
-"name": "JARVIS-OS-NEON-APK",
-"path": "android/app/build/outputs/apk/debug/app-debug.apk"
+"name": "JARVIS-OS-WINDOWS-EXE",
+"path": "dist/*.exe"
 }
 }
 ]
