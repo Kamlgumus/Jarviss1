@@ -1,0 +1,59 @@
+{
+"name": "Build JARVIS Android APK",
+"on": {
+"push": {
+"branches": ["main", "master"]
+},
+"workflow_dispatch": {}
+},
+"jobs": {
+"build-apk": {
+"runs-on": "ubuntu-latest",
+"steps": [
+{
+"name": "Checkout",
+"uses": "actions/checkout@v4"
+},
+{
+"name": "Setup Node",
+"uses": "actions/setup-node@v4",
+"with": {
+"node-version": "22"
+}
+},
+{
+"name": "Setup Java",
+"uses": "actions/setup-java@v4",
+"with": {
+"distribution": "temurin",
+"java-version": "21"
+}
+},
+{
+"name": "Prepare Web Files",
+"run": "node -e 'const fs=require(process.argv[1]);fs.mkdirSync(process.argv[2],{recursive:true});let src=fs.existsSync(process.argv[3])?process.argv[3]:fs.readdirSync(process.argv[4]).find(x=>x.toLowerCase().endsWith(process.argv[5]));if(src)fs.copyFileSync(src,process.argv[6]);else if(!fs.existsSync(process.argv[6])){console.error(process.argv[7]);process.exit(1);}' fs www index.html . .html www/index.html HATA_DEPODA_HTML_DOSYASI_YOK"
+},
+{
+"name": "Init Capacitor Android",
+"run": "npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android sharp && npx cap init JARVIS-OS com.jarvisos.neon --web-dir www && npx cap add android"
+},
+{
+"name": "Add Neon JARVIS Icon and Mic Permissions",
+"run": "node -e 'const fs=require(process.argv[1]);const sharp=require(process.argv[2]);const q=String.fromCharCode(34);const svg=process.argv[3].split(process.argv[4]).join(q);const mPath=process.argv[5];let xml=fs.readFileSync(mPath,process.argv[6]);const p1=process.argv[7].split(process.argv[4]).join(q);const p2=process.argv[8].split(process.argv[4]).join(q);if(!xml.includes(process.argv[9]))xml=xml.replace(p1,p1+String.fromCharCode(10)+p2);fs.writeFileSync(mPath,xml);fs.rmSync(process.argv[20],{recursive:true,force:true});const sizes=[[process.argv[10],48],[process.argv[11],72],[process.argv[12],96],[process.argv[13],144],[process.argv[14],192]];Promise.all(sizes.flatMap(([d,s])=>{const dir=process.argv[15]+d;fs.mkdirSync(dir,{recursive:true});return [process.argv[16],process.argv[17],process.argv[18]].map(f=>sharp(Buffer.from(svg)).resize(s,s).png().toFile(dir+f));})).then(()=>console.log(process.argv[19]));' fs sharp '<svg xmlns=@http://www.w3.org/2000/svg@ width=@512@ height=@512@ viewBox=@0 0 512 512@><circle cx=@256@ cy=@256@ r=@200@ fill=@none@ stroke=@#00f7ff@ stroke-width=@18@ stroke-dasharray=@56 26@/>' @ android/app/src/main/AndroidManifest.xml utf8 '' '' RECORD_AUDIO mdpi hdpi xhdpi xxhdpi xxxhdpi android/app/src/main/res/mipmap- /ic_launcher.png /ic_launcher_round.png /ic_launcher_foreground.png ICON_AND_PERMS_OK android/app/src/main/res/mipmap-anydpi-v26"
+},
+{
+"name": "Build APK",
+"run": "cd android && chmod +x gradlew && ./gradlew assembleDebug"
+},
+{
+"name": "Upload APK",
+"uses": "actions/upload-artifact@v4",
+"with": {
+"name": "JARVIS-OS-NEON-APK",
+"path": "android/app/build/outputs/apk/debug/app-debug.apk"
+}
+}
+]
+}
+}
+}
